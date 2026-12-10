@@ -4,7 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The project uses [Conventional Commits](https://www.conventionalcommits.org/) and follows [Semantic Versioning](https://semver.org/). Entries are grouped by the conventional commit type that affects users or maintainers.
 
-## [Unreleased]
+## [0.1.0-beta.7] - 2026-12-10
+
+A small feature release for the desktop client: Ctrl+L starts sign-in from the
+focused Promview window, and the sign-in button shows the shortcut. It is not a
+global shortcut, and a browser keeps Ctrl+L for its address bar. There are no
+server or schema changes and no migration.
 
 ### Added
 
