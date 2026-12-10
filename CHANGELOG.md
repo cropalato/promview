@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The project uses [Conventional Commits](https://www.conventionalcommits.org/) and follows [Semantic Versioning](https://semver.org/). Entries are grouped by the conventional commit type that affects users or maintainers.
 
+## [Unreleased]
+
+### Added
+
+- **desktop:** Ctrl+L starts sign-in from whichever Promview window has focus, the same as the sign-in button, which now shows the shortcut. It is window-local rather than a global shortcut, acts only while the sign-in gate offers the host's OIDC sign-in and none is already waiting on the browser, and is not registered in a browser, where Ctrl+L stays with the address bar.
+
 ## [0.1.0-beta.6] - 2026-11-03
 
 A feature release: users now see the alerts of their own teams by default. An

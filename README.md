@@ -523,6 +523,9 @@ by one. The code is single-use, expires after a minute, is stored only as a
 hash, and is redeemed over POST so the credential itself never appears in a URL
 that could reach browser history or a proxy log.
 
+In the desktop app, Ctrl+L starts this sign-in from whichever Promview window has
+focus; it is not a global shortcut, and a browser keeps Ctrl+L for its address bar.
+
 `desktop_redirect` is validated strictly, because the server sends a freshly
 minted credential to whatever it accepts. Only `127.0.0.1`, `::1`, or
 `localhost` with an explicit port, over plain http, with no query, fragment, or

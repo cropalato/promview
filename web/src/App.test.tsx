@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { installHostSession, resetHostSession } from './config/hostSession';
 import { NOTIFICATION_SEEN_KEY } from './notifications/store';
 import { PREFERENCES_KEY, defaultPreferences } from './preferences/store';
 import { AutoOpenEventSource, FakeEventSource } from './test/fakeEventSource';
@@ -518,6 +519,89 @@ describe('App', () => {
     ]);
     expect(alertCalls()).toEqual([]);
     expect(FakeEventSource.instances).toHaveLength(0);
+  });
+
+  describe('Ctrl+L host sign-in shortcut', () => {
+    afterEach(() => {
+      resetHostSession();
+    });
+
+    it('starts the host sign-in under a host shell', async () => {
+      // Never settles, so the gate stays where the shortcut left it.
+      const invoke = vi.fn(() => new Promise<unknown>(() => {}));
+      installHostSession(invoke);
+      mockOidcApi(jsonResponse({ error: 'authentication required' }, 401));
+      render(<App />);
+
+      const gate = await screen.findByRole('region', { name: /sign in required/i });
+      const button = within(gate).getByRole('button', {
+        name: /sign in with your identity provider/i,
+      });
+      expect(button).toHaveAttribute('aria-keyshortcuts', 'Control+L');
+
+      const event = new KeyboardEvent('keydown', {
+        key: 'l',
+        code: 'KeyL',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      act(() => {
+        window.dispatchEvent(event);
+      });
+
+      expect(invoke).toHaveBeenCalledTimes(1);
+      expect(invoke).toHaveBeenCalledWith('sign_in');
+      expect(event.defaultPrevented).toBe(true);
+      expect(
+        await within(gate).findByRole('button', { name: /waiting for the browser/i }),
+      ).toBeDisabled();
+    });
+
+    it('leaves Ctrl+L to the browser when there is no host', async () => {
+      mockOidcApi(jsonResponse({ error: 'authentication required' }, 401));
+      render(<App />);
+
+      const gate = await screen.findByRole('region', { name: /sign in required/i });
+      const event = new KeyboardEvent('keydown', {
+        key: 'l',
+        code: 'KeyL',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      act(() => {
+        window.dispatchEvent(event);
+      });
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(
+        within(gate).getByRole('link', { name: /sign in with your identity provider/i }),
+      ).toBeInTheDocument();
+      expect(fetchMock().mock.calls.map(([url]) => String(url))).toEqual([
+        '/api/v1/config',
+        '/api/v1/me',
+      ]);
+    });
+
+    it('ignores Ctrl+L while a sign-in is already pending', async () => {
+      const invoke = vi.fn(() => new Promise<unknown>(() => {}));
+      installHostSession(invoke);
+      mockOidcApi(jsonResponse({ error: 'authentication required' }, 401));
+      render(<App />);
+
+      const gate = await screen.findByRole('region', { name: /sign in required/i });
+      act(() => {
+        fireEvent.keyDown(window, { key: 'l', code: 'KeyL', ctrlKey: true });
+      });
+      await within(gate).findByRole('button', { name: /waiting for the browser/i });
+
+      act(() => {
+        fireEvent.keyDown(window, { key: 'l', code: 'KeyL', ctrlKey: true });
+      });
+
+      expect(invoke).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('boots the console for an authenticated oidc session', async () => {

@@ -158,6 +158,42 @@ export default function App({ navigate }: AppProps = {}) {
         setHostSignInError(error instanceof Error ? error.message : String(error));
       });
   }, [hostSignIn, retrySession]);
+  // Whether the gate is offering the host's sign-in button right now: an OIDC
+  // deployment with no session, under a host shell. Credential modes sign in
+  // through their own form and open mode has nothing to sign into.
+  const hostSignInOffered =
+    hostSignIn !== undefined &&
+    configState.status === 'ready' &&
+    configState.config.authMode === 'oidc' &&
+    requiresSignIn === true &&
+    sessionState.status === 'unauthenticated';
+  // Ctrl+L starts the host sign-in from whichever window has focus. It is
+  // window-local, not a global shortcut, and registered only under a host: in a
+  // browser Ctrl+L belongs to the address bar and must keep doing that.
+  useEffect(() => {
+    if (hostSignIn === undefined) {
+      return undefined;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) {
+        return;
+      }
+      // `code` keeps the shortcut on the same physical key under layouts
+      // whose L key does not type a Latin "l".
+      if (event.key.toLowerCase() !== 'l' && event.code !== 'KeyL') {
+        return;
+      }
+      if (event.repeat || !hostSignInOffered || hostSignInPending) {
+        return;
+      }
+      event.preventDefault();
+      startHostSignIn();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [hostSignIn, hostSignInOffered, hostSignInPending, startHostSignIn]);
   // Server-side filter/sort state. The filter input holds a draft; only a
   // draft that parses into label matchers is applied, and applying restarts
   // the alert query from the first page with repeated `match` params.
@@ -668,10 +704,15 @@ export default function App({ navigate }: AppProps = {}) {
                       className="button"
                       onClick={startHostSignIn}
                       disabled={hostSignInPending}
+                      aria-keyshortcuts="Control+L"
                     >
-                      {hostSignInPending
-                        ? 'Waiting for the browser…'
-                        : 'Sign in with your identity provider'}
+                      {hostSignInPending ? (
+                        'Waiting for the browser…'
+                      ) : (
+                        <>
+                          Sign in with your identity provider <kbd aria-hidden="true">Ctrl+L</kbd>
+                        </>
+                      )}
                     </button>
                     {hostSignInPending ? (
                       <p className="boot-copy" role="status">
