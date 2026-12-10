@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The project uses [Conventional Commits](https://www.conventionalcommits.org/) and follows [Semantic Versioning](https://semver.org/). Entries are grouped by the conventional commit type that affects users or maintainers.
 
+## [Unreleased]
+
+### Fixed
+
+- **deps:** the Go toolchain is `go1.26.11`. `govulncheck` reported GO-2026-6859 in `net/http` on 1.26.10, reachable from the server, fixed in 1.26.11. The container image already builds with Go 1.27; this is the toolchain CI and `go build` pick from `go.mod`.
+
 ## [0.1.0-beta.7] - 2026-12-10
 
 A small feature release for the desktop client: Ctrl+L starts sign-in from the
