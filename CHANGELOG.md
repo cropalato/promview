@@ -4,7 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The project uses [Conventional Commits](https://www.conventionalcommits.org/) and follows [Semantic Versioning](https://semver.org/). Entries are grouped by the conventional commit type that affects users or maintainers.
 
-## [Unreleased]
+## [0.1.0-beta.8] - 2026-12-10
+
+A security fix release. The server builds with the Go `go1.26.11` toolchain,
+which fixes GO-2026-6859 in `net/http`, reachable from the server. The desktop
+client updates `cookie`, `quinn-udp`, `serde_json` and `url` to clear six
+RustSec advisories. There are no feature, server API or schema changes and no
+migration.
 
 ### Fixed
 
