@@ -9,6 +9,7 @@ The project uses [Conventional Commits](https://www.conventionalcommits.org/) an
 ### Fixed
 
 - **deps:** the Go toolchain is `go1.26.11`. `govulncheck` reported GO-2026-6859 in `net/http` on 1.26.10, reachable from the server, fixed in 1.26.11. The container image already builds with Go 1.27; this is the toolchain CI and `go build` pick from `go.mod`.
+- **deps-desktop:** `cookie` 0.18.3, `quinn-udp` 0.5.16, `serde_json` 1.0.157 and `url` 2.5.9. `cargo audit` reported RUSTSEC-2026-0594 (private cookie nonces can repeat after a fork), RUSTSEC-2026-0538 (a receive loop that can spin after a truncated datagram), RUSTSEC-2026-0649, -0650 and -0659 (`serde_json`: `RawValue` validation skipped in maps, stack overflow on untrusted input, non-UTF-8 error message) and RUSTSEC-2026-0592 (stack overflow in `Url::origin()` on nested `blob:` URLs). Only `Cargo.lock` changes.
 
 ## [0.1.0-beta.7] - 2026-12-10
 
